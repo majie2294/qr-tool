@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://majie2294.github.io/qr-tool/sitemap.xml
