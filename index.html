@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>在线二维码生成器 - 免费、无广告水印</title>
+<meta name="description" content="免费在线二维码生成器，支持自定义颜色、添加Logo、高清下载。无需注册，即开即用。">
+<meta name="keywords" content="二维码生成器,二维码,QR码,在线生成二维码,免费二维码">
+<link rel="canonical" href="https://qr.p1ay.xyz/">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;color:#1e293b;min-height:100vh}
+header{text-align:center;padding:48px 20px 32px}
+header h1{font-size:2rem;font-weight:700;color:#0f172a;margin-bottom:8px}
+header p{color:#64748b;font-size:1.05rem}
+.container{max-width:520px;margin:0 auto;padding:0 20px 60px}
+.card{background:#fff;border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.04);padding:28px}
+label{display:block;font-size:.875rem;font-weight:600;color:#475569;margin-bottom:6px}
+input,textarea{width:100%;padding:12px 14px;border:2px solid #e2e8f0;border-radius:10px;font-size:1rem;transition:border .2s;font-family:inherit}
+input:focus,textarea:focus{outline:none;border-color:#6366f1}
+textarea{resize:vertical;min-height:80px}
+.row{display:flex;gap:12px;margin-top:16px}
+.row>div{flex:1}
+.color-input{display:flex;align-items:center;gap:8px}
+.color-input input[type=color]{width:40px;height:40px;border:none;border-radius:8px;cursor:pointer;padding:0}
+.qr-wrap{text-align:center;margin:24px 0;min-height:220px;display:flex;align-items:center;justify-content:center}
+.qr-wrap canvas{border-radius:12px}
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:10px;font-size:1rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-primary{background:#6366f1;color:#fff;margin-top:12px}
+.btn-primary:hover{background:#4f46e5}
+.btn-secondary{background:#f1f5f9;color:#475569;margin-top:8px}
+.btn-secondary:hover{background:#e2e8f0}
+.ad-placeholder{text-align:center;padding:20px;margin:32px auto;max-width:728px;border:2px dashed #e2e8f0;border-radius:12px;color:#94a3b8;font-size:.875rem}
+footer{text-align:center;padding:24px;color:#94a3b8;font-size:.8rem}
+footer a{color:#6366f1}
+.tabs{display:flex;gap:4px;margin-bottom:16px}
+.tab{padding:8px 16px;border-radius:8px;font-size:.875rem;font-weight:500;cursor:pointer;border:none;background:#f1f5f9;color:#64748b}
+.tab.active{background:#6366f1;color:#fff}
+.logo-upload{margin-top:12px;display:none}
+.logo-upload label{cursor:pointer;display:inline-block;padding:8px 16px;background:#f1f5f9;border-radius:8px;font-size:.85rem;color:#475569}
+.logo-upload input[type=file]{display:none}
+.size-slider{display:flex;align-items:center;gap:10px;margin-top:12px}
+.size-slider input[type=range]{flex:1}
+.size-slider span{font-size:.85rem;color:#64748b;min-width:60px;text-align:right}
+</style>
+</head>
+<body>
+<header>
+<h1>📱 在线二维码生成器</h1>
+<p>免费 · 无广告水印 · 高清下载</p>
+</header>
+
+<div class="container">
+<div class="card">
+<div class="tabs">
+<button class="tab active" data-type="url">🔗 链接</button>
+<button class="tab" data-type="text">📝 文本</button>
+<button class="tab" data-type="wifi">📶 WiFi</button>
+<button class="tab" data-type="vcard">👤 名片</button>
+</div>
+
+<div id="input-area">
+<label for="qrcode-input">输入内容</label>
+<input type="text" id="qrcode-input" placeholder="https://example.com" value="https://www.apple.com/">
+</div>
+
+<div class="row">
+<div>
+<label>前景色</label>
+<div class="color-input">
+<input type="color" id="fg-color" value="#000000">
+<span style="font-size:.85rem;color:#64748b">黑色</span>
+</div>
+</div>
+<div>
+<label>背景色</label>
+<div class="color-input">
+<input type="color" id="bg-color" value="#ffffff">
+<span style="font-size:.85rem;color:#64748b">白色</span>
+</div>
+</div>
+</div>
+
+<div class="logo-upload" id="logo-area">
+<label for="logo-file">🖼 上传Logo（可选）</label>
+<input type="file" id="logo-file" accept="image/*">
+<span id="logo-name" style="font-size:.8rem;color:#94a3b8;margin-left:8px"></span>
+<button id="clear-logo" style="display:none;margin-left:8px;padding:4px 10px;font-size:.8rem;border:1px solid #e2e8f0;border-radius:6px;background:#fff;cursor:pointer">清除</button>
+</div>
+
+<div class="size-slider">
+<label style="margin-bottom:0;font-size:.85rem">尺寸</label>
+<input type="range" id="qr-size" min="180" max="400" value="260">
+<span id="size-label">260px</span>
+</div>
+
+<div class="qr-wrap" id="qr-container">
+<p style="color:#94a3b8">正在生成...</p>
+</div>
+
+<button class="btn btn-primary" id="download-btn">⬇ 下载 PNG</button>
+<button class="btn btn-secondary" id="copy-btn">📋 复制二维码图片</button>
+</div>
+
+<div class="ad-placeholder">
+🧾 广告位 — <a href="https://adsense.google.com/" target="_blank" rel="nofollow">Google AdSense</a> 接入后自动展示
+</div>
+</div>
+
+<footer>
+<p>© 2026 <a href="/">QR 生成器</a> · 数据仅在浏览器处理，不上传服务器</p>
+</footer>
+
+<script>
+const TYPE_CONFIG = {
+url: { label:'输入链接', placeholder:'https://...', type:'text', default:'https://www.apple.com/' },
+text: { label:'输入文本', placeholder:'输入任意文字...', type:'textarea', default:'你好，世界！' },
+wifi: { label:'WiFi 信息', placeholder:'SSID', type:'wifi', default:'' },
+vcard: { label:'名片信息', placeholder:'姓名', type:'vcard', default:'' }
+};
+
+let currentType = 'url';
+let qrCode = null;
+let logoImage = null;
+
+document.querySelectorAll('.tab').forEach(tab=>{
+tab.addEventListener('click',function(){
+document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+this.classList.add('active');
+currentType = this.dataset.type;
+updateInputUI();
+generateQR();
+});
+});
+
+function updateInputUI(){
+const area = document.getElementById('input-area');
+const cfg = TYPE_CONFIG[currentType];
+const input = document.getElementById('qrcode-input');
+document.getElementById('logo-area').style.display = currentType==='wifi'||currentType==='vcard'?'none':'flex';
+
+if(currentType==='wifi'){
+area.innerHTML = `
+<div style="display:flex;flex-direction:column;gap:10px">
+<div><label>WiFi 名称 (SSID)</label><input type="text" id="wifi-ssid" placeholder="MyWiFi" value=""></div>
+<div><label>密码</label><input type="text" id="wifi-pwd" placeholder="密码"></div>
+<div><label>加密方式</label><select id="wifi-enc" style="width:100%;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:1rem"><option>WPA</option><option>WEP</option><option>无</option></select></div>
+</div>`;
+}else if(currentType==='vcard'){
+area.innerHTML = `
+<div style="display:flex;flex-direction:column;gap:10px">
+<div><label>姓名</label><input type="text" id="vc-name" placeholder="张三" value=""></div>
+<div style="display:flex;gap:10px"><div style="flex:1"><label>电话</label><input type="text" id="vc-tel" placeholder="13800138000" value=""></div><div style="flex:1"><label>邮箱</label><input type="text" id="vc-email" placeholder="hi@example.com" value=""></div></div>
+<div><label>公司</label><input type="text" id="vc-org" placeholder="公司名" value=""></div>
+</div>`;
+}else{
+area.innerHTML = `<label for="qrcode-input">${cfg.label}</label>
+${cfg.type==='textarea'?'<textarea id="qrcode-input">'+cfg.default+'</textarea>':'<input type="text" id="qrcode-input" placeholder="'+cfg.placeholder+'" value="'+cfg.default+'">'}`;
+}
+bindInputEvents();
+}
+
+function getInputValue(){
+if(currentType==='wifi'){
+const ssid=document.getElementById('wifi-ssid')?.value||'';
+const pwd=document.getElementById('wifi-pwd')?.value||'';
+const enc=document.getElementById('wifi-enc')?.value||'WPA';
+return `WIFI:T:${enc};S:${ssid};P:${pwd};;`;
+}
+if(currentType==='vcard'){
+const name=document.getElementById('vc-name')?.value||'';
+const tel=document.getElementById('vc-tel')?.value||'';
+const email=document.getElementById('vc-email')?.value||'';
+const org=document.getElementById('vc-org')?.value||'';
+return `BEGIN:VCARD\nVERSION:3.0\nFN:${name}\nTEL:${tel}\nEMAIL:${email}\nORG:${org}\nEND:VCARD`;
+}
+return document.getElementById('qrcode-input')?.value||'';
+}
+
+function bindInputEvents(){
+const ids = ['qrcode-input','wifi-ssid','wifi-pwd','wifi-enc','vc-name','vc-tel','vc-email','vc-org'];
+ids.forEach(id=>{
+const el=document.getElementById(id);
+if(el)el.addEventListener('input',generateQR);
+});
+}
+
+async function generateQR(){
+const container = document.getElementById('qr-container');
+const size = parseInt(document.getElementById('qr-size').value);
+const fg = document.getElementById('fg-color').value;
+const bg = document.getElementById('bg-color').value;
+const text = getInputValue();
+
+if(!text){container.innerHTML='<p style="color:#94a3b8">请输入内容</p>';return;}
+
+container.innerHTML = '';
+const canvas = document.createElement('canvas');
+canvas.width = size;
+canvas.height = size;
+
+try{
+qrCode = await (async()=>{
+const c=document.createElement('canvas');
+const mod=size/21;
+const d=text;
+return new Promise((resolve,reject)=>{
+try{
+const qr = qrcode(0,'M');
+qr.addData(d);
+qr.make();
+const tileCount = qr.getModuleCount();
+const tileSize = size / tileCount;
+c.width=size;c.height=size;
+const ctx=c.getContext('2d');
+ctx.fillStyle=bg;ctx.fillRect(0,0,size,size);
+for(let r=0;r<tileCount;r++){
+for(let col=0;col<tileCount;col++){
+if(qr.isDark(r,col)){
+ctx.fillStyle=fg;
+ctx.fillRect(col*tileSize,r*tileSize,tileSize,tileSize);
+}
+}
+}
+if(logoImage){
+const logoSize=size*0.22;
+const lx=(size-logoSize)/2;
+ctx.fillStyle=bg;
+ctx.fillRect(lx-4,size/2-logoSize/2-4,logoSize+8,logoSize+8);
+ctx.drawImage(logoImage,lx,size/2-logoSize/2,logoSize,logoSize);
+}
+resolve(c);
+}catch(e){reject(e)}
+});
+})();
+container.appendChild(canvas);
+canvas.getContext('2d').drawImage(qrCode,0,0);
+}catch(e){
+container.innerHTML='<p style="color:#ef4444">生成失败，请检查输入内容</p>';
+}
+}
+
+document.getElementById('download-btn').addEventListener('click',()=>{
+const canvas = document.querySelector('#qr-container canvas');
+if(!canvas)return;
+const link=document.createElement('a');
+link.download='qrcode.png';
+link.href=canvas.toDataURL('image/png');
+link.click();
+});
+
+document.getElementById('copy-btn').addEventListener('click',async()=>{
+const canvas = document.querySelector('#qr-container canvas');
+if(!canvas)return;
+try{
+const blob = await new Promise(r=>canvas.toBlob(r,'image/png'));
+await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+alert('已复制到剪贴板');
+}catch(e){
+alert('复制失败，请用下载按钮');
+}
+});
+
+document.getElementById('fg-color').addEventListener('input',generateQR);
+document.getElementById('bg-color').addEventListener('input',generateQR);
+document.getElementById('qr-size').addEventListener('input',function(){
+document.getElementById('size-label').textContent=this.value+'px';
+generateQR();
+});
+
+document.getElementById('logo-file').addEventListener('change',function(e){
+const file=e.target.files[0];
+if(!file)return;
+const reader=new FileReader();
+reader.onload=function(ev){
+const img=new Image();
+img.onload=function(){logoImage=img;generateQR();};
+img.src=ev.target.result;
+document.getElementById('logo-name').textContent=file.name;
+document.getElementById('clear-logo').style.display='inline-block';
+};
+reader.readAsDataURL(file);
+});
+
+document.getElementById('clear-logo').addEventListener('click',function(){
+logoImage=null;
+document.getElementById('logo-file').value='';
+document.getElementById('logo-name').textContent='';
+this.style.display='none';
+generateQR();
+});
+
+updateInputUI();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+</body>
+</html>
